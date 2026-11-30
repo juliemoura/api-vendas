@@ -183,6 +183,7 @@ describe('ProductsTypeormRepository Integration Tests', () => {
 
       expect(result.total).toEqual(16)
       expect(result.items.length).toEqual(15)
+      expect(result.sort).toEqual('created_at')
     })
 
     it('should order by created_at DESC when search params are null', async () => {
@@ -210,6 +211,84 @@ describe('ProductsTypeormRepository Integration Tests', () => {
 
       expect(result.items[0].name).toEqual('Product 15')
       expect(result.items[14].name).toEqual('Product 1')
+    })
+
+    it('should apply paginate and sort', async () => {
+      const created_at = new Date()
+      const models: ProductModel[] = []
+      'badec'.split('').forEach((element, index) => {
+        models.push({
+          ...ProductsDataBuilder({}),
+          name: element,
+          created_at: new Date(created_at.getTime() + index),
+        })
+      })
+      const data = testDataSource.manager.create(Product, models)
+      await testDataSource.manager.save(data)
+
+      let result = await ormRepository.search({
+        page: 1,
+        per_page: 2,
+        sort: 'name',
+        sort_dir: 'ASC',
+        filter: null,
+      })
+
+      expect(result.items[0].name).toEqual('a')
+      expect(result.items[1].name).toEqual('b')
+      expect(result.items.length).toEqual(2)
+
+      result = await ormRepository.search({
+        page: 1,
+        per_page: 2,
+        sort: 'name',
+        sort_dir: 'DESC',
+        filter: null,
+      })
+
+      expect(result.items[0].name).toEqual('e')
+      expect(result.items[1].name).toEqual('d')
+      expect(result.items.length).toEqual(2)
+    })
+
+    it('should search using filter, sort and paginate', async () => {
+      const created_at = new Date()
+      const models: ProductModel[] = []
+      const values = ['test', 'a', 'TEST', 'b', 'TeSt']
+      values.forEach((element, index) => {
+        models.push({
+          ...ProductsDataBuilder({}),
+          name: element,
+          created_at: new Date(created_at.getTime() + index),
+        })
+      })
+      const data = testDataSource.manager.create(Product, models)
+      await testDataSource.manager.save(data)
+
+      let result = await ormRepository.search({
+        page: 1,
+        per_page: 2,
+        sort: 'name',
+        sort_dir: 'ASC',
+        filter: 'TEST',
+      })
+
+      expect(result.items[0].name).toEqual('test')
+      expect(result.items[1].name).toEqual('TeSt')
+      expect(result.items.length).toEqual(2)
+      expect(result.total).toEqual(3)
+
+      result = await ormRepository.search({
+        page: 2,
+        per_page: 2,
+        sort: 'name',
+        sort_dir: 'ASC',
+        filter: 'TEST',
+      })
+
+      expect(result.items[0].name).toEqual('TEST')
+      expect(result.items.length).toEqual(1)
+      expect(result.total).toEqual(3)
     })
   })
 })
