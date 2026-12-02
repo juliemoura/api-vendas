@@ -14,7 +14,7 @@ const options = {
       description: 'Documentação da API de Vendas',
     },
   },
-  apis: [],
+  apis: ['./src/**/routes/*.route.ts'],
 }
 
 const swaggerSpec = swaggerJSDoc(options)
