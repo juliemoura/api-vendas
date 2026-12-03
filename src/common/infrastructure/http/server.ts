@@ -1,6 +1,8 @@
+import 'reflect-metadata'
 import { env } from '@/common/infrastructure/env'
 import { app } from './app'
 import { dataSource } from '../typeorm'
+import '@/common/infrastructure/container'
 
 dataSource
   .initialize()
