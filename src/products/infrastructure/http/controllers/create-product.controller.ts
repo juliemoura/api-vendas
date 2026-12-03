@@ -1,10 +1,8 @@
 import { AppError } from '@/common/domain/errors/app-error'
 import { Request, Response } from 'express'
 import z from 'zod'
-import { ProductsTypeOrmRepository } from '../../typeorm/repositories/products-typeorm.repository'
-import { Product } from '../../typeorm/entities/products.entity'
-import { dataSource } from '@/common/infrastructure/typeorm'
 import { CreateProductUseCase } from '@/products/application/usecases/create-product.usecase'
+import { container } from 'tsyringe'
 
 export async function createProductController(
   request: Request,
@@ -35,9 +33,9 @@ export async function createProductController(
 
   const { name, price, quantity } = validatedData.data
 
-  const repository = new ProductsTypeOrmRepository()
-  repository.productsRepository = dataSource.getRepository(Product)
-  const createProductUseCase = new CreateProductUseCase.UseCase(repository)
+  const createProductUseCase: CreateProductUseCase.UseCase = container.resolve(
+    'CreateProductUseCase',
+  )
 
   const product = await createProductUseCase.execute({
     name,
