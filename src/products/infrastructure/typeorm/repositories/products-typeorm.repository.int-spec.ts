@@ -9,9 +9,11 @@ import { ProductModel } from '@/products/domain/models/products.model'
 
 describe('ProductsTypeormRepository Integration Tests', () => {
   let ormRepository: ProductsTypeOrmRepository
+  let typeormEntityManager: any
 
   beforeAll(async () => {
     await testDataSource.initialize()
+    typeormEntityManager = testDataSource.createEntityManager()
   })
 
   afterAll(async () => {
@@ -20,8 +22,9 @@ describe('ProductsTypeormRepository Integration Tests', () => {
 
   beforeEach(async () => {
     await testDataSource.manager.query('DELETE FROM products')
-    ormRepository = new ProductsTypeOrmRepository()
-    ormRepository.productsRepository = testDataSource.getRepository(Product)
+    ormRepository = new ProductsTypeOrmRepository(
+      typeormEntityManager.getRepository(Product),
+    )
   })
 
   // findById
