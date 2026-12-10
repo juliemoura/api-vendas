@@ -1,5 +1,5 @@
-import { createProductController } from '@/products/infrastructure/http/controllers/create-product.controller'
 import { Router } from 'express'
+import { productsRouter } from '@/products/infrastructure/http/routes/products.route'
 
 const routes = Router()
 
@@ -8,6 +8,6 @@ routes.get('/', (req, res) => {
 })
 
 // Produtos
-routes.use('/products', createProductController)
+routes.use('/products', productsRouter)
 
 export { routes }
